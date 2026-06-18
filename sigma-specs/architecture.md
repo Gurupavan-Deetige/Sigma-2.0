@@ -3,9 +3,9 @@
 ## Purpose
 
 Sigma 2.0 is a personal AI operating system designed to grow through strict,
-modular phases. Phase 5 adds the Sigma Reasoning System for simple transitive
-`IS_A` inference without adding language understanding, planning, actions,
-voice, vision, agents, or learning systems.
+modular phases. Phase 6 adds rule-based Language Understanding to convert
+simple human text into structured Sigma intents without adding planning,
+actions, voice, vision, agents, or learning systems.
 
 ## Completed Scope
 
@@ -22,12 +22,14 @@ voice, vision, agents, or learning systems.
 - Sigma Memory Kit v1
 - Sigma Knowledge System v1
 - Sigma Reasoning System v1
+- Sigma Language Understanding v1
 
-## Phase 5 Non-Goals
+## Phase 6 Non-Goals
 
 - No complex reasoning
 - No probabilities beyond simple confidence propagation
-- No language understanding
+- No machine learning language model
+- No LLM integration
 - No planning system
 - No action execution system
 - No voice or vision implementation
@@ -42,7 +44,7 @@ voice, vision, agents, or learning systems.
 - `memory`: Sigma Memory Kit v1 for STM, LTM, validation, scoring, and events
 - `knowledge`: Sigma Knowledge System v1 for entities, relationships, direct facts, and truth tracking
 - `reasoning`: Sigma Reasoning System v1 for read-only transitive `IS_A` inference
-- `language`: future language interface
+- `language`: Sigma Language Understanding v1 for rule-based parsing into intents and entities
 - `planning`: future planning system
 - `actions`: future action execution system
 - `voice`: future voice system
@@ -267,6 +269,91 @@ Reasoning actions publish Sigma Protocol events through the Kernel:
 - `REASONING_INFERENCE_CREATED`
 - `REASONING_LIMIT_REACHED`
 - `REASONING_CYCLE_DETECTED`
+
+## Language Architecture
+
+Sigma Language Understanding v1 converts simple English inputs into structured
+Sigma language results. It is rule-based only and does not use AI models,
+machine learning, or LLMs.
+
+### Tokenizer
+
+`language/tokenizer.py` normalizes text, removes extra spaces, lowercases
+tokens, and splits input into simple tokens.
+
+Example:
+
+```text
+My name is Gurupavan
+
+my, name, is, gurupavan
+```
+
+### Intent Detection
+
+`language/intent.py` supports these initial intents:
+
+- `STORE_MEMORY`
+- `RETRIEVE_MEMORY`
+- `STORE_KNOWLEDGE`
+- `RETRIEVE_KNOWLEDGE`
+- `REASON`
+- `UNKNOWN`
+
+Intent detection uses explicit rules such as `my name is ...`,
+`what is my name`, and direct `X is a Y` statements.
+
+### Entity Extraction
+
+`language/entity.py` extracts important values from supported patterns.
+
+Examples:
+
+```text
+My name is Gurupavan
+
+Gurupavan
+```
+
+```text
+Dog is an Animal
+
+Dog
+Animal
+```
+
+### Language Result
+
+`language/language_result.py` returns structured parser output:
+
+```json
+{
+  "intent": "STORE_MEMORY",
+  "entities": ["Gurupavan"],
+  "confidence": 1.0,
+  "source_text": "My name is Gurupavan"
+}
+```
+
+### Parser
+
+`language/parser.py` combines tokenization, intent detection, entity extraction,
+and confidence assignment into one result.
+
+### Language Manager
+
+`language/language_manager.py` is the central interface for processing user
+text, storing processed language results for the current manager lifetime, and
+publishing language events.
+
+### Language Events
+
+Language processing publishes Sigma Protocol events through the Kernel:
+
+- `LANGUAGE_INPUT_RECEIVED`
+- `LANGUAGE_INTENT_DETECTED`
+- `LANGUAGE_ENTITY_EXTRACTED`
+- `LANGUAGE_PROCESSING_COMPLETED`
 
 ## Design Principles
 

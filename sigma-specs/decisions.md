@@ -149,3 +149,36 @@ Status: Accepted
 Every reasoning result records its source facts, conclusion, confidence,
 reasoning type, and inference chain. This keeps Phase 5 results inspectable
 without requiring language understanding or agent behavior.
+
+## 0019: Language Understanding Is Rule-Based In Phase 6
+
+Status: Accepted
+
+Phase 6 converts simple human text into structured Sigma intents and entities
+using explicit rules only. It does not use machine learning, LLMs, embeddings,
+or external services.
+
+## 0020: Language Understanding Does Not Execute Actions
+
+Status: Accepted
+
+The Language Manager produces structured `LanguageResult` objects and publishes
+language events. It does not directly store memories, store knowledge, run
+reasoning, plan tasks, or execute actions. Future planning and action phases
+will decide how to consume language results.
+
+## 0021: Initial Intents Are Narrow And Explicit
+
+Status: Accepted
+
+Phase 6 supports only `STORE_MEMORY`, `RETRIEVE_MEMORY`, `STORE_KNOWLEDGE`,
+`RETRIEVE_KNOWLEDGE`, `REASON`, and `UNKNOWN`. Unsupported language maps to
+`UNKNOWN` instead of guessing.
+
+## 0022: Language Events Use Sigma Protocol
+
+Status: Accepted
+
+Language input, intent detection, entity extraction, and processing completion
+publish Sigma Protocol events through the Kernel so future modules can observe
+language understanding without coupling to parser internals.
