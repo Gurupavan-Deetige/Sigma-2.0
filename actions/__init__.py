@@ -1,1 +1,72 @@
-"""Actions module placeholder. No action system is implemented in Phase 0."""
+"""Sigma Action System package exports."""
+
+from actions.action import (
+    ACTION_STATUS_BLOCKED,
+    ACTION_STATUS_EXECUTED,
+    ACTION_STATUS_FAILED,
+    ACTION_STATUS_REQUESTED,
+    ACTION_STATUS_VALIDATED,
+    COPY_FILE,
+    CREATE_FOLDER,
+    DELETE_FILE,
+    MOVE_FILE,
+    OPEN_APPLICATION,
+    OPEN_BROWSER,
+    OPEN_FILE,
+    OPEN_FOLDER,
+    RUN_SCRIPT,
+    SECURITY_LEVEL_MODIFY,
+    SECURITY_LEVEL_OPEN,
+    SECURITY_LEVEL_READ_ONLY,
+    SECURITY_LEVEL_TERMINAL,
+    SUPPORTED_ACTIONS,
+    Action,
+    ActionResult,
+)
+from actions.action_events import (
+    ACTION_BLOCKED,
+    ACTION_EVENTS,
+    ACTION_EXECUTED,
+    ACTION_FAILED,
+    ACTION_REQUESTED,
+    ACTION_VALIDATED,
+    create_action_event,
+)
+from actions.action_executor import ActionExecutor
+from actions.action_manager import ActionManager
+from actions.sandbox import Sandbox, SandboxDecision
+
+__all__ = [
+    "ACTION_BLOCKED",
+    "ACTION_EVENTS",
+    "ACTION_EXECUTED",
+    "ACTION_FAILED",
+    "ACTION_REQUESTED",
+    "ACTION_STATUS_BLOCKED",
+    "ACTION_STATUS_EXECUTED",
+    "ACTION_STATUS_FAILED",
+    "ACTION_STATUS_REQUESTED",
+    "ACTION_STATUS_VALIDATED",
+    "ACTION_VALIDATED",
+    "COPY_FILE",
+    "CREATE_FOLDER",
+    "DELETE_FILE",
+    "MOVE_FILE",
+    "OPEN_APPLICATION",
+    "OPEN_BROWSER",
+    "OPEN_FILE",
+    "OPEN_FOLDER",
+    "RUN_SCRIPT",
+    "SECURITY_LEVEL_MODIFY",
+    "SECURITY_LEVEL_OPEN",
+    "SECURITY_LEVEL_READ_ONLY",
+    "SECURITY_LEVEL_TERMINAL",
+    "SUPPORTED_ACTIONS",
+    "Action",
+    "ActionExecutor",
+    "ActionManager",
+    "ActionResult",
+    "Sandbox",
+    "SandboxDecision",
+    "create_action_event",
+]

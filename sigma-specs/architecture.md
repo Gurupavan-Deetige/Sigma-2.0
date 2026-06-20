@@ -3,9 +3,8 @@
 ## Purpose
 
 Sigma 2.0 is a personal AI operating system designed to grow through strict,
-modular phases. Phase 6 adds rule-based Language Understanding to convert
-simple human text into structured Sigma intents without adding planning,
-actions, voice, vision, agents, or learning systems.
+modular phases. Phase 15 adds an offline-first Vision System as a perception
+plugin around the existing intelligence pipeline.
 
 ## Completed Scope
 
@@ -23,19 +22,26 @@ actions, voice, vision, agents, or learning systems.
 - Sigma Knowledge System v1
 - Sigma Reasoning System v1
 - Sigma Language Understanding v1
+- Sigma Response System v1
+- Sigma Conversation Layer v1
+- Sigma Planning System v1
+- Sigma Action System v1
+- Sigma Event Journal v1
+- Sigma Memory Consolidation v1
+- Sigma Local LLM Helper Layer v1
+- Sigma Voice System v1
+- Sigma Vision System v1
 
-## Phase 6 Non-Goals
+## Phase 15 Non-Goals
 
-- No complex reasoning
-- No probabilities beyond simple confidence propagation
-- No machine learning language model
-- No LLM integration
-- No planning system
-- No action execution system
-- No voice or vision implementation
+- No cloud speech requirement
+- No separate voice intelligence
+- No separate vision intelligence
+- No direct memory, knowledge, planning, or action bypass
+- No direct provider dependency on Vosk, Whisper, Piper, or pyttsx3 yet
+- No direct provider dependency on OpenCV, Tesseract, Pillow, YOLO, or CLIP yet
 - No agent execution
 - No learning system
-- No AI model execution
 
 ## Module Boundaries
 
@@ -45,10 +51,10 @@ actions, voice, vision, agents, or learning systems.
 - `knowledge`: Sigma Knowledge System v1 for entities, relationships, direct facts, and truth tracking
 - `reasoning`: Sigma Reasoning System v1 for read-only transitive `IS_A` inference
 - `language`: Sigma Language Understanding v1 for rule-based parsing into intents and entities
-- `planning`: future planning system
-- `actions`: future action execution system
-- `voice`: future voice system
-- `vision`: future vision system
+- `planning`: Sigma Planning System v1
+- `actions`: Sigma Action System v1
+- `voice`: Sigma Voice System v1 for STT, wake-word handling, conversation forwarding, and TTS
+- `vision`: Sigma Vision System v1 for image loading, screen capture, OCR, object detection, and context forwarding
 - `agents`: future agent system
 - `learning`: future learning system
 - `security`: user identity and permission foundation
@@ -354,6 +360,134 @@ Language processing publishes Sigma Protocol events through the Kernel:
 - `LANGUAGE_INTENT_DETECTED`
 - `LANGUAGE_ENTITY_EXTRACTED`
 - `LANGUAGE_PROCESSING_COMPLETED`
+
+## Voice Architecture
+
+Sigma Voice System v1 is a plugin-style input/output layer. It does not parse
+intent, store memory, retrieve knowledge, reason, plan, or execute actions on
+its own. Voice converts audio to text, sends that text through the existing
+conversation and response pipeline, then converts Sigma's response text into a
+voice output.
+
+### Voice Flow
+
+```text
+Voice Input
+Speech To Text
+Conversation Layer
+Language
+Memory / Knowledge / Reasoning / Planning / Actions
+Response
+Text To Speech
+Voice Output
+```
+
+`voice/voice_manager.py` is the entry point. It owns voice sessions, receives
+audio, calls the configured STT facade, applies simple wake-word stripping,
+forwards the resulting request to `ConversationManager`, sends the response to
+the configured TTS facade, and returns a `VoiceResult`.
+
+### Offline-First Voice Design
+
+Phase 14 ships with dependency-free mock providers so the system works fully
+offline in tests. Provider interfaces live in `voice/provider_base.py`; future
+local providers such as Vosk, Whisper Local, Piper, and pyttsx3 can be added
+behind the same `transcribe(audio)` and `speak(text)` boundaries.
+
+### Voice Sessions And Results
+
+`VoiceSession` stores the active session id, timestamp, latest audio id,
+latest transcribed request text, latest response text, duration, and status.
+`VoiceResult` stores the transcription sent into Sigma, response text, active
+provider pair, confidence, processing time, audio output id, and success flag.
+
+### Voice Events
+
+Voice activity publishes Sigma Protocol events through the Kernel:
+
+- `VOICE_SESSION_STARTED`
+- `VOICE_AUDIO_RECEIVED`
+- `VOICE_TRANSCRIBED`
+- `VOICE_REQUEST_SENT`
+- `VOICE_RESPONSE_RECEIVED`
+- `VOICE_SPOKEN`
+- `VOICE_SESSION_ENDED`
+- `VOICE_ERROR`
+
+Voice never publishes directly to the event bus and never bypasses normal
+response, memory, knowledge, planning, action, or security paths.
+
+## Vision Architecture
+
+Sigma Vision System v1 is a perception layer. It does not become a second
+intelligence system. Vision loads images or approved screen captures, extracts
+text and object context, updates conversation context, and forwards user
+prompts or OCR text through the existing Sigma pipeline.
+
+### Vision Flow
+
+```text
+Camera / Screen / Image
+Vision Layer
+Conversation Layer
+Language
+Memory / Knowledge / Reasoning / Planning / Actions
+Response
+User
+```
+
+`vision/vision_manager.py` is the entry point. It coordinates image loading,
+screen capture, OCR, object detection, optional memory observation storage,
+optional detected-object knowledge storage, and response generation through
+`ConversationManager`.
+
+### OCR Pipeline
+
+`vision/image_loader.py` loads PNG, JPG, JPEG, and BMP inputs into a
+dependency-free `StandardImage`. `vision/ocr_engine.py` exposes
+`extract_text(image)` behind an OCR provider interface. Phase 15 ships with a
+mock OCR provider; Tesseract or other local OCR engines can be added behind the
+same interface later.
+
+### Object Detection Pipeline
+
+`vision/object_detector.py` exposes `detect(image)` and returns detected object
+records with names, confidence, and metadata. Phase 15 ships with a mock object
+provider; YOLO, CLIP, or other local detectors can be added behind the provider
+interface later.
+
+### Screen Understanding
+
+`vision/screen_capture.py` requires approval before capturing the screen. The
+initial provider returns a mock screen image so tests remain offline and do not
+touch the real desktop. Approved captures still flow through OCR, object
+detection, conversation context, and response handling.
+
+### Vision Memory And Knowledge
+
+Vision may store observations only through `MemoryManager`, using source
+`vision`. Vision may store detected object facts only through `KnowledgeManager`,
+such as `Laptop IS_A DetectedObject`. It never writes directly to databases.
+
+### Vision Sessions And Results
+
+`VisionSession` stores the session id, timestamp, image source, OCR result,
+detected object names, processing time, and status. `VisionResult` stores text,
+objects, confidence, provider chain, processing time, response text, success,
+and supporting data.
+
+### Vision Events
+
+Vision activity publishes Sigma Protocol events through the Kernel:
+
+- `VISION_SESSION_STARTED`
+- `VISION_IMAGE_RECEIVED`
+- `VISION_SCREEN_CAPTURED`
+- `VISION_TEXT_EXTRACTED`
+- `VISION_OBJECTS_DETECTED`
+- `VISION_CONTEXT_CREATED`
+- `VISION_SESSION_COMPLETED`
+- `VISION_ERROR`
 
 ## Design Principles
 

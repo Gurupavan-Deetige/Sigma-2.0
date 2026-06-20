@@ -182,3 +182,76 @@ Status: Accepted
 Language input, intent detection, entity extraction, and processing completion
 publish Sigma Protocol events through the Kernel so future modules can observe
 language understanding without coupling to parser internals.
+
+## 0023: Voice Is An Input/Output Plugin
+
+Status: Accepted
+
+Phase 14 voice does not become a second intelligence system. Voice converts
+audio to text, sends text through the existing Conversation and Response
+pipeline, and converts the final response text into voice output.
+
+## 0024: Voice Is Offline-First
+
+Status: Accepted
+
+The initial Voice System uses dependency-free mock STT and TTS providers so the
+core remains fully offline and testable. Local providers such as Vosk, Whisper
+Local, Piper, and pyttsx3 can be added behind provider interfaces later.
+
+## 0025: Voice Events Use Sigma Protocol Through The Kernel
+
+Status: Accepted
+
+Voice session, audio, transcription, request, response, speech, end, and error
+events are created as Sigma Protocol events and published through
+`SigmaKernel.publish_event`.
+
+## 0026: Wake Word Stripping Is Separate From Intelligence
+
+Status: Accepted
+
+The wake-word detector only strips a simple leading activation word such as
+`Sigma`. The remaining text is forwarded to the existing Sigma pipeline for
+language, memory, reasoning, planning, action, and response behavior.
+
+## 0027: Vision Is A Perception Plugin
+
+Status: Accepted
+
+Phase 15 vision does not become a second intelligence system. Vision extracts
+text and object context from images or approved screen captures, then forwards
+that context through the existing Conversation and Response pipeline.
+
+## 0028: Vision Is Offline-First
+
+Status: Accepted
+
+The initial Vision System uses dependency-free mock image, OCR, object
+detection, and screen capture providers so Sigma remains fully offline and
+testable. Local providers such as OpenCV, Tesseract, Pillow, YOLO, and CLIP can
+be added behind provider interfaces later.
+
+## 0029: Screen Capture Requires Approval
+
+Status: Accepted
+
+Screen capture is treated as a sensitive perception action. The Phase 15 screen
+capture facade requires explicit approval before capturing, and the default
+provider is a mock so tests do not access the real desktop.
+
+## 0030: Vision Stores Through Existing Managers Only
+
+Status: Accepted
+
+Vision observations may be stored through `MemoryManager`, and detected object
+facts may be stored through `KnowledgeManager`. Vision never writes directly to
+memory or knowledge databases.
+
+## 0031: Vision Events Use Sigma Protocol Through The Kernel
+
+Status: Accepted
+
+Vision session, image, screen capture, OCR, object detection, context,
+completion, and error events are created as Sigma Protocol events and published
+through `SigmaKernel.publish_event`.

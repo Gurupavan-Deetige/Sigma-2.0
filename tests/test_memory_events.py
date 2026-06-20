@@ -5,7 +5,10 @@ from __future__ import annotations
 import pytest
 
 from memory import (
+    MEMORY_ARCHIVED,
     MEMORY_EVENTS,
+    MEMORY_DECAY_APPLIED,
+    MEMORY_RESTORED,
     MEMORY_STORE,
     MemoryType,
     create_memory_event,
@@ -45,6 +48,9 @@ def test_memory_events_list_contains_required_events() -> None:
         "MEMORY_UPDATE",
         "MEMORY_DELETE",
         "MEMORY_ARCHIVE",
+        MEMORY_ARCHIVED,
+        MEMORY_RESTORED,
+        MEMORY_DECAY_APPLIED,
     }
 
 
